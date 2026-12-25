@@ -13,7 +13,7 @@ client (any OpenAI Realtime GA client)
 Cascade    protocol adapter → session actor → per-response pipeline
    │  provider interfaces       — the replaceable part
    ▼
-ASR (deepgram | qwen)    LLM (openai-compatible | qwen)    TTS (openai | qwen)
+ASR (deepgram | qwen | telnyx)    LLM (openai-compatible | qwen)    TTS (openai | qwen | telnyx)
 ```
 
 ## Why it exists
@@ -75,13 +75,16 @@ REALTIME_API_KEY=sk-test ../../cascade -config config.mock.json
 # ws://127.0.0.1:18080/v1/realtime   Authorization: Bearer sk-test
 ```
 
-With real providers (Deepgram ASR + OpenAI LLM/TTS, or Qwen for all three), from the repository root:
+With real providers (Deepgram ASR + OpenAI LLM/TTS, Qwen for all three, or Telnyx for all three), from
+the repository root:
 
 ```sh
 REALTIME_API_KEY=... ADMIN_API_KEY=... DEEPGRAM_API_KEY=... OPENAI_API_KEY=... \
   ./cascade -config config.example.json
 REALTIME_API_KEY=... ADMIN_API_KEY=... ALIYUN_API_KEY=... \
   ./cascade -config config.qwen.example.json
+REALTIME_API_KEY=... ADMIN_API_KEY=... TELNYX_API_KEY=... \
+  ./cascade -config config.telnyx.example.json
 
 ./cascade -config config.example.json -check   # validate the configuration and exit
 ```
@@ -158,6 +161,7 @@ parse failure.
 | `deepgram` | ✓ | | | streaming ASR |
 | `openai` | | ✓ | ✓ | Chat Completions; TTS over the Realtime API (default) or `/audio/speech`; `base_url` is configurable |
 | `qwen` | ✓ | ✓ | ✓ | Alibaba Cloud Model Studio (DashScope) |
+| `telnyx` | ✓ | | ✓ | Telnyx speech WebSockets; for the LLM use `openai` with Telnyx's `base_url` |
 | `mock` | ✓ | ✓ | ✓ | deterministic and scriptable; no network, no keys |
 
 A provider *instance* is a named `(type, api_key, options)` triple; a *profile* references one instance
@@ -176,6 +180,12 @@ interface and registering it.
   `connect_timeout`, `finalize_timeout`, `keepalive_interval`, `audio_queue_frames`.
 - `qwen`: see [`internal/provider/qwen`](internal/provider/qwen) and
   [`docs/qwen-latency.md`](docs/qwen-latency.md).
+- `telnyx` ASR: `url`, `model` (default `nova-3`, on the Deepgram engine that Telnyx serves), `language`,
+  `endpointing_ms`, `connect_timeout`, `finalize_timeout`, `keepalive_interval`, `audio_queue_frames`.
+  `telnyx` TTS: `url`, `voice` (fallback, default `Telnyx.Qwen3TTS.Delta`), `connect_timeout`,
+  `idle_timeout`. The session voice must be a Telnyx voice that streams raw PCM, such as
+  `Telnyx.Qwen3TTS.Delta` or `Telnyx.Qwen3TTS.Whiskey`; `speed` is not applied.
+  [`config.telnyx.example.json`](config.telnyx.example.json) runs all three roles on Telnyx.
 
 ### Latency
 

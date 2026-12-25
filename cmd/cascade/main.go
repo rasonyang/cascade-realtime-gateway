@@ -27,6 +27,7 @@ import (
 	_ "github.com/rasonyang/cascade-realtime-gateway/internal/provider/mock"
 	_ "github.com/rasonyang/cascade-realtime-gateway/internal/provider/openai"
 	_ "github.com/rasonyang/cascade-realtime-gateway/internal/provider/qwen"
+	_ "github.com/rasonyang/cascade-realtime-gateway/internal/provider/telnyx"
 )
 
 func main() {
